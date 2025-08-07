@@ -1,0 +1,31 @@
+@startuml fsm_diagram
+
+title POS Máquina de Estado de Transação
+
+[*] --> IDLE : Início do simulador
+
+IDLE --> CARD : Cartão inserido\n(EVENT_CARD_INSERTED)
+
+CARD --> ISO_SEND : Contruir mensagem ISO\n(EVENT_ISO_SENT)
+
+ISO_SEND --> WAIT_RESP : Envia para rede\nAltera o estado automaticamente
+
+WAIT_RESP --> APPROVED : Resposta OK\n(EVENT_APPROVED)
+WAIT_RESP --> DECLINED : Resposta NOK\n(EVENT_DECLINED)
+WAIT_RESP --> TIMEOUT : 30s Timeout\n(EVENT_TIMEOUT)
+
+APPROVED --> IDLE : Reinicia transação\n(EVENT_RESET)
+DECLINED --> IDLE : Reinicia transação\n(EVENT_RESET)
+TIMEOUT --> IDLE : Reversão automatica\n(EVENT_RESET)
+
+note right of WAIT_RESP : Timeout: 30s\nReversão automatica
+
+note bottom of IDLE : Estado inicial\nPronto para nova transação
+
+note top of APPROVED : Log de transação\nApresenta recibo
+
+note bottom of DECLINED : Log de transação\nApresenta mensagem de erro
+
+note bottom of TIMEOUT : Log de timeout\nEmite evento de reversão
+
+@enduml
